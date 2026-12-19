@@ -1,0 +1,8 @@
+title = "watchtower gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "placeholder values in examples"
+paths = ['''\.env\.example$''']

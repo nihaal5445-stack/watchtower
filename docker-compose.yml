@@ -1,0 +1,42 @@
+# One small machine: the API (runs scans in a background thread, serves the dashboard)
+# behind nginx. Only port 80 is published; the API is not reachable directly.
+#   cp .env.example .env   # set WATCHTOWER_API_TOKEN; keys come from Parameter Store on AWS
+#   docker compose up -d --build
+services:
+  api:
+    image: watchtower-api:latest
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    volumes:
+      - scans:/app/data/scans        # scan snapshots survive restarts; never in git
+    restart: unless-stopped
+
+  web:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./web/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    environment:
+      # only these two values reach nginx; the rest of .env stays with the API
+      ORIGIN_VERIFY: ${ORIGIN_VERIFY:-}
+      REAL_IP_FROM: ${REAL_IP_FROM:-127.0.0.1/32}
+      NGINX_ENVSUBST_FILTER: "^(ORIGIN_VERIFY|REAL_IP_FROM)$$"
+    ports:
+      - "80:80"
+    depends_on: [api]
+    restart: unless-stopped
+
+  # Optional: Postgres evidence store (append-only, see db/schema.sql).
+  #   docker compose --profile postgres up -d
+  db:
+    image: postgres:16-alpine
+    profiles: [postgres]
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+
+volumes:
+  scans:
+  pgdata:

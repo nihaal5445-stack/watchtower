@@ -1,0 +1,44 @@
+# Lab vulnerability data. Real CVE facts (KEV listing, CVSS, fixed versions)
+# follow the public advisories; EPSS values here are ILLUSTRATIVE lab values,
+# not live scores. Entries with IDs starting LAB- are fictional and exist only
+# to replay the "new KEV entry" trigger.
+
+kev:
+  - {cveID: CVE-2024-23897, vendorProject: Jenkins, product: Jenkins Command Line Interface (CLI), vulnerabilityName: "Jenkins CLI path traversal / arbitrary file read", dateAdded: "2024-08-19", knownRansomwareCampaignUse: Known}
+  - {cveID: CVE-2024-50623, vendorProject: Cleo, product: Multiple Products, vulnerabilityName: "Cleo unrestricted file upload and download", dateAdded: "2024-12-13", knownRansomwareCampaignUse: Known}
+  - {cveID: CVE-2024-55956, vendorProject: Cleo, product: Multiple Products, vulnerabilityName: "Cleo unauthenticated file upload and execution", dateAdded: "2024-12-17", knownRansomwareCampaignUse: Known}
+  - {cveID: CVE-2024-21887, vendorProject: Ivanti, product: Connect Secure and Policy Secure, vulnerabilityName: "Ivanti Connect Secure command injection", dateAdded: "2024-01-10", knownRansomwareCampaignUse: Unknown}
+
+nvd:
+  CVE-2024-23897:
+    cvss: 9.8
+    ranges:
+      jenkins: [{branch: lts, fixed: "2.426.3"}, {branch: weekly, fixed: "2.442"}]
+  CVE-2024-50623:
+    cvss: 9.8
+    ranges:
+      cleo: [{fixed: "5.8.0.21"}]          # the October patch; later found incomplete
+  CVE-2024-55956:
+    cvss: 9.8
+    ranges:
+      cleo: [{fixed: "5.8.0.24"}]
+  CVE-2024-21887:
+    cvss: 9.1
+    ranges:
+      ivanti_connect_secure: [{introduced: "9.0", last_affected: "22.6"}]
+  LAB-2026-0001:
+    name: "Fictional Grafana flaw used to replay the KEV trigger"
+    cvss: 8.8
+    ranges:
+      grafana: [{introduced: "10.0.0", fixed: "10.2.4"}]
+
+epss:                    # illustrative lab values only
+  CVE-2024-23897: 0.94
+  CVE-2024-50623: 0.92
+  CVE-2024-55956: 0.90
+  CVE-2024-21887: 0.94
+  LAB-2026-0001: 0.20
+
+# Not yet in the KEV list: the trigger replay adds it at runtime.
+replay:
+  LAB-2026-0001: {cveID: LAB-2026-0001, vendorProject: Grafana Labs, product: Grafana, vulnerabilityName: "Fictional Grafana flaw (lab replay)", dateAdded: "2026-12-16", knownRansomwareCampaignUse: Unknown}

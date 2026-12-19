@@ -1,0 +1,19 @@
+[Unit]
+Description=Watchtower (API + dashboard behind nginx)
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/watchtower
+# secrets are fetched fresh from Parameter Store on every start
+ExecStartPre=/opt/watchtower/deploy/aws/fetch-secrets.sh /opt/watchtower/.env
+ExecStartPre=/usr/bin/docker build -q -t watchtower-api:latest -f backend/Dockerfile .
+ExecStart=/usr/local/bin/docker-compose up -d --no-build --remove-orphans
+ExecStop=/usr/local/bin/docker-compose down
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,56 @@
+# Synthetic tenant used for the lab, tests and the generic demo.
+# All names use reserved documentation namespaces (RFC 2606 .example,
+# RFC 5737 TEST-NET ranges), so nothing here can touch a real system.
+
+id: demo-bank
+name: Demo Small Finance Bank
+
+seeds:
+  domains:
+    - demo.bank.example          # current domain (mirrors the .bank.in migration)
+  legacy_domains:
+    - demobank.example           # pre-migration domain; every host should redirect or be gone
+  ip_blocks:
+    - 198.51.100.0/24            # TEST-NET-2: the bank's registered block
+  org_names:
+    - Demo Small Finance Bank
+  brands:
+    - demobank                   # SaaS tenants are often named <brand>.<vendor>.com
+
+# Regulatory tags on findings. The lab mirrors '.bank.in' with 'bank.example'.
+compliance:
+  profile: rbi-sfb               # rbi-sfb | rbi-commercial
+  regulated_suffix: bank.example # a real bank tenant uses bank.in
+
+# Responsible disclosure: where a real vulnerability is reported first. Watchtower drafts the
+# notice from the evidence; a person reviews and sends it. (Lab values: nothing here is real.)
+disclosure:
+  contact: security@demo.bank.example
+  policy: https://demo.bank.example/.well-known/security.txt
+  owner: Information Security Office, Demo Small Finance Bank
+
+# Where alerts go. Urgent ones (an exploited flaw that hits the inventory, a fix that did not hold,
+# a new must-fix issue) go at once; the rest are batched into a daily digest.
+notifications:
+  email: [soc@demo.bank.example, ciso-office@demo.bank.example]
+  chat: "#sec-alerts"
+
+# Continuous monitoring: the server rescans this often and alerts on what changed.
+# Lab rescans alternate with the lab world 'a week later' (lab/world.yaml drift:), so there is change to see.
+monitoring:
+  rescan_hours: 6
+
+# Active checks (HTTP fetch, TLS handshake) are allowed only on these lab hosts.
+active_checks:
+  allowed: true
+  scope: lab-only
+
+# Optional business context a bank team could supply (not required).
+context:
+  critical_services:
+    - name: Retail loans
+      hosts: [loans.demo.bank.example]
+      data: [kyc, pii]
+    - name: Net banking
+      hosts: [netbanking.demo.bank.example]
+      data: [credentials, pii, financial]

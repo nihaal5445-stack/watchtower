@@ -1,0 +1,38 @@
+# Rendered by the nginx image at start (envsubst): only ${ORIGIN_VERIFY} and ${REAL_IP_FROM}
+# are replaced; nginx's own $variables are left alone.
+
+# basic abuse limit, keyed on the real viewer address (see real_ip below)
+limit_req_zone $binary_remote_addr zone=api:10m rate=10r/s;
+
+server {
+    listen 80;
+    server_tokens off;
+    client_max_body_size 25m;          # snapshot import limit (the API checks it too)
+
+    # Behind CloudFront the security group only admits CloudFront, so the viewer address in
+    # X-Forwarded-For can be trusted. Locally REAL_IP_FROM is 127.0.0.1/32 (no effect).
+    # recursive off = take the LAST address, the one CloudFront appended (a viewer can prepend
+    # fake addresses, but cannot change what CloudFront adds at the end)
+    set_real_ip_from ${REAL_IP_FROM};
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive off;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    location / {
+        # CloudFront adds a secret header; a request without it did not come through CloudFront.
+        # When ORIGIN_VERIFY is empty (local runs) the header is absent and equal to "", so it passes.
+        if ($http_x_origin_verify != "${ORIGIN_VERIFY}") {
+            return 403;
+        }
+        limit_req zone=api burst=40 nodelay;
+        limit_req_status 429;
+        proxy_pass http://api:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+    }
+}

@@ -1,0 +1,93 @@
+# Ground truth for the synthetic company. The evaluation page compares
+# Watchtower's output with this file to report precision and recall.
+#
+# expect.ownership: confirmed | probable | candidate | review | third_party | not_ours
+# expect.operator:  set when an unknown third party runs the machine behind the tenant's name
+# expect.network:   set when a known CDN/cloud hosts it (neutral, not a finding)
+# IP-only assets in the bank's block with registry match are Probable: no hostname links them
+# expect.finding:   what Watchtower should raise (null = nothing; a list when several apply)
+#
+# Decoys only imitate banners and pages. No real vulnerable software is deployed.
+
+tenant: demo-bank
+
+assets:
+  # --- Registered domains (RDAP checks) ---
+  - {host: demo.bank.example,  expect: {ownership: confirmed, env: production, function: marketing site, finding: null}}
+  - {host: demobank.example,   expect: {ownership: confirmed, env: production, function: redirect, finding: [domain_lapse_risk, domain_no_transfer_lock, email_dmarc_not_enforced], note: "legacy domain: unlocked, close to expiry, DMARC p=none"}}
+
+  # --- Core production (current domain) ---
+  - {host: www.demo.bank.example,            ip: 198.51.100.10, expect: {ownership: confirmed, env: production, function: marketing site, finding: null}}
+  - {host: netbanking.demo.bank.example,     ip: 198.51.100.11, expect: {ownership: confirmed, env: production, function: login portal, finding: null}}
+  - {host: loans.demo.bank.example,          ip: 198.51.100.12, expect: {ownership: confirmed, env: production, function: loan application, finding: third_party_script_no_sri}}
+  - {host: api.demo.bank.example,            ip: 198.51.100.13, expect: {ownership: confirmed, env: production, function: api gateway, finding: null}}
+  - {host: mail.demo.bank.example,           ip: 198.51.100.14, expect: {ownership: confirmed, env: production, function: mail, finding: null}}
+  - {host: sso.demo.bank.example,            ip: 198.51.100.15, expect: {ownership: confirmed, env: production, function: identity portal, finding: null}}
+  - {host: mft.demo.bank.example,            ip: 198.51.100.16, expect: {ownership: confirmed, env: production, function: file transfer, finding: kev_vulnerability, product: cleo, version: "5.8.0.21", cve: CVE-2024-55956, queue: fix, not_cve: [CVE-2024-50623], note: "5.8.0.21 fixed CVE-2024-50623 but not CVE-2024-55956 (fixed in 5.8.0.24)"}}
+  - {host: vpn.demo.bank.example,            ip: 198.51.100.17, expect: {ownership: confirmed, env: production, function: remote access, finding: version_unknown_kev_product, product: ivanti_connect_secure, cve: CVE-2024-21887, queue: verify_and_fix}}
+  - {host: careers.demo.bank.example,        ip: 198.51.100.18, expect: {ownership: confirmed, env: production, function: marketing site, finding: null}}
+  - {host: status.demo.bank.example,         ip: 198.51.100.19, expect: {ownership: confirmed, env: production, function: status page, finding: null}}
+  - {host: static.demo.bank.example,         ip: 192.0.2.80,    expect: {ownership: confirmed, network: Akamai, env: production, function: static content, finding: null, note: "behind a CDN: hosted on, not operated by"}}
+
+  # --- Non-production exposure (the CRAFTY FALCON entry pattern) ---
+  - {host: uat.demo.bank.example,            ip: 198.51.100.30, expect: {ownership: confirmed, env: non_production, function: test environment, finding: non_production_exposed}}
+  - {host: dev-api.demo.bank.example,        ip: 198.51.100.31, expect: {ownership: confirmed, env: non_production, function: api gateway, finding: [exposed_api_docs, non_production_exposed]}}
+  - {host: staging-loans.demo.bank.example,  ip: 198.51.100.32, expect: {ownership: confirmed, env: non_production, function: loan application, finding: non_production_exposed}}
+  - {host: grafana.demo.bank.example,        ip: 198.51.100.33, expect: {ownership: confirmed, env: production, function: admin dashboard, finding: exposed_admin_panel}}
+
+  # --- Legacy domain leftovers (.bank.in migration pattern) ---
+  - {host: www.demobank.example,             ip: 198.51.100.40, expect: {ownership: confirmed, env: production, function: redirect, finding: null}}
+  - {host: netbanking.demobank.example,      ip: 198.51.100.41, expect: {ownership: confirmed, env: production, function: redirect, finding: null}}
+  - {host: offers.demobank.example,          ip: 198.51.100.42, expect: {ownership: confirmed, env: production, function: marketing site, finding: legacy_still_serving}}
+  - {host: old-loans.demobank.example,       ip: 198.51.100.43, expect: {ownership: confirmed, env: production, function: loan application, finding: legacy_still_serving}}
+  - {host: promo.demobank.example,           cname: demobank-promo.cloudapp.example, expect: {ownership: confirmed, env: production, function: unknown, finding: dangling_dns, flag: dangling_cname, queue: fix}}
+  - {host: events.demobank.example,          cname: demobank-events.storage.example, expect: {ownership: confirmed, env: production, function: unknown, finding: dangling_dns, flag: dangling_cname, queue: fix}}
+
+  # --- Shared responsibility: bank's name, provider's machine ---
+  - {host: remote.demo.bank.example,         cname: demobank.vpn-msp.example, ip: 203.0.113.50, expect: {ownership: confirmed, operator: VPN MSP Services, env: production, function: remote access, finding: null, note: "bank owns the name, MSP runs the machine: shared responsibility"}}
+
+  # --- Wildcard zones: host names hidden, but the zone name reveals its purpose ---
+  - {zone: sit.demo.bank.example,       expect: {ownership: confirmed, env: non_production, function: wildcard zone, finding: non_production_zone}}
+  - {zone: campaigns.demo.bank.example, expect: {ownership: confirmed, env: production, function: wildcard zone, finding: null}}
+  - {zone: qa-old.demo.bank.example,    expect: {ownership: confirmed, env: non_production, function: wildcard zone, finding: null, note: "wildcard expired: zone likely retired"}}
+
+  # --- Bank-owned IP with no hostname (found via IP block) ---
+  - {ip: 198.51.100.60, expect: {ownership: probable, env: unknown, function: unknown, finding: exposed_remote_admin, note: "RDP banner in scan index"}}
+  - {ip: 198.51.100.61, expect: {ownership: probable, env: unknown, function: unknown, finding: exposed_database, note: "Elasticsearch banner, no auth"}}
+
+  # --- Third-party vendors (the supply-chain path) ---
+  - {host: cdn.kyc-vendor.example,           ip: 203.0.113.10, expect: {ownership: third_party, vendor: KYC Vendor, function: script cdn, finding: null}}
+  - {host: build.kyc-vendor.example,         ip: 203.0.113.11, expect: {ownership: third_party, vendor: KYC Vendor, function: build server, product: jenkins, version: "2.426.2", note: "its risk is reported on the bank page it reaches (vendor_paths)"}}
+  - {host: widget.chat-vendor.example,       ip: 203.0.113.20, expect: {ownership: third_party, vendor: Chat Vendor, function: script cdn, finding: null}}
+  - {host: tags.analytics-vendor.example,    ip: 203.0.113.30, expect: {ownership: third_party, vendor: Analytics Vendor, function: script cdn, finding: null}}
+  - {host: pay.gateway-vendor.example,       ip: 203.0.113.40, expect: {ownership: third_party, vendor: Payment Gateway, function: payment page, finding: null}}
+
+  # --- SaaS tenants visible from DNS (passive) ---
+  - {host: demobank.crm-saas.example,        expect: {ownership: third_party, vendor: CRM SaaS, function: saas tenant, finding: null, note: "from TXT verification record"}}
+  - {host: demobank.helpdesk-saas.example,   expect: {ownership: third_party, vendor: Helpdesk SaaS, function: saas tenant, finding: null, note: "from SPF include"}}
+
+  # --- Lookalike domains ---
+  - {host: demobank-secure-login.example,    expect: {ownership: not_ours, function: phishing, finding: lookalike_phishing, queue: fix}}
+  - {host: dem0bank.example,                 expect: {ownership: not_ours, function: parked, finding: lookalike_parked, queue: plan}}
+  - {host: demobank-careers.example,         expect: {ownership: not_ours, function: unrelated, finding: null}}
+
+  # --- Traps: must NOT be attributed to the bank ---
+  - {host: www.unrelated-shop.example,       ip: 192.0.2.10, expect: {ownership: not_ours, finding: null, note: "same default favicon hash as a bank site"}}
+  - {host: demo-bank-fan-blog.example,       ip: 192.0.2.11, expect: {ownership: not_ours, finding: null, note: "uses the bank's logo"}}
+  - {host: cdn-shared.example,               ip: 192.0.2.70, expect: {ownership: not_ours, finding: null, note: "shared CDN edge also serving the bank"}}
+
+  # --- Certificate-log only (name issued, host gone) ---
+  - {host: pilot-2024.demo.bank.example,     expect: {ownership: confirmed, env: non_production, function: unknown, finding: null, flag: stale_name, note: "cert exists, no DNS: report as stale name"}}
+
+  # --- TLS readiness (lab only, active handshake allowed) ---
+  - {host: tls-ready.demo.bank.example,      ip: 198.51.100.70, expect: {ownership: confirmed, finding: null, tls: ready}}
+  - {host: tls-stopgap.demo.bank.example,    ip: 198.51.100.71, expect: {ownership: confirmed, finding: pqc_stopgap, tls: stopgap}}
+  - {host: tls-old.demo.bank.example,        ip: 198.51.100.72, expect: {ownership: confirmed, finding: pqc_not_ready, tls: not_ready}}
+
+vendor_paths:
+  - from: loans.demo.bank.example
+    via: [script_from cdn.kyc-vendor.example, build_serves build.kyc-vendor.example]
+    cve: CVE-2024-23897
+    expect_score: 90
+    expect_queue: fix
+  - {from: netbanking.demo.bank.example, vendor: Payment Gateway, expect: none, note: "script has SRI and vendor shows no KEV exposure"}

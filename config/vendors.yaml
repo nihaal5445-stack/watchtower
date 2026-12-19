@@ -1,0 +1,24 @@
+# Known third-party services and the public traces they leave.
+# txt: prefixes of DNS TXT verification records   spf: SPF include domains
+# mx: mail-exchanger suffixes   tenant: tenant hostname patterns ({brand})
+# platform: true = shared infrastructure (record the link, don't map its systems)
+
+- {name: Microsoft 365, category: email and productivity, txt: ["MS="], mx: [mail.protection.outlook.com], spf: [spf.protection.outlook.com]}
+- {name: Google Workspace, category: email and productivity, txt: ["google-site-verification="], mx: [aspmx.l.google.com, smtp.google.com], spf: [_spf.google.com], platform: true}
+- {name: Zoho, category: email and productivity, txt: ["zoho-verification="], mx: [zoho.in, zoho.com], spf: [zoho.in, zoho.com]}
+- {name: Salesforce, category: crm, spf: [_spf.salesforce.com], tenant: ["{brand}.my.salesforce.com"]}
+- {name: Zendesk, category: helpdesk, txt: ["zendeskverification="], spf: [mail.zendesk.com], tenant: ["{brand}.zendesk.com"]}
+- {name: Freshworks, category: helpdesk, tenant: ["{brand}.freshdesk.com"]}
+- {name: Atlassian, category: collaboration, txt: ["atlassian-domain-verification="], tenant: ["{brand}.atlassian.net"]}
+- {name: Okta, category: identity, tenant: ["{brand}.okta.com"]}
+- {name: DocuSign, category: e-signature, txt: ["docusign="]}
+- {name: Adobe, category: marketing, txt: ["adobe-idp-site-verification="]}
+- {name: Meta, category: marketing, txt: ["facebook-domain-verification="]}
+- {name: Apple, category: platform, txt: ["apple-domain-verification="]}
+- {name: SendGrid, category: email delivery, spf: [sendgrid.net]}
+- {name: Amazon SES, category: email delivery, spf: [amazonses.com]}
+- {name: Mailchimp, category: email delivery, spf: [servers.mcsv.net, spf.mandrillapp.com]}
+- {name: Google Hosted Libraries, category: script cdn, domains: [googleapis.com, gstatic.com], platform: true}
+- {name: Cloudflare cdnjs, category: script cdn, domains: [cdnjs.cloudflare.com], platform: true}
+- {name: jsDelivr, category: script cdn, domains: [jsdelivr.net], platform: true}
+- {name: Google Tag Manager, category: analytics, domains: [googletagmanager.com, google-analytics.com], platform: true}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watchtower</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/public-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 3 9 9v4h2v14h10V13h2V9z M13 15h6v10h-6z" fill="currentColor"/><path d="M4 8l5 3M28 8l-5 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>Watchtower</span>
+    </div>
+
+    <div class="navgroup">
+      <p class="navlabel">Act</p>
+      <a href="#overview" data-view="overview"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z"/></svg>Overview</a>
+      <a href="#findings" data-view="findings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4h7.5M6 8h7.5M6 12h7.5M2.5 4h.5M2.5 8h.5M2.5 12h.5"/></svg>Findings</a>
+      <a href="#tracking" data-view="tracking"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m5.5 8 1.8 1.8L10.8 6.3"/></svg>Fix tracking</a>
+      <a href="#alerts" data-view="alerts"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 11V7a4 4 0 0 1 8 0v4l1.2 1.5H2.8zM6.5 13.5a1.6 1.6 0 0 0 3 0"/></svg>Alerts <span id="alertBadge" class="badge-n" hidden></span></a>
+    </div>
+
+    <div class="navgroup">
+      <p class="navlabel">Your attack surface</p>
+      <a href="#inventory" data-view="inventory"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="4.5" rx="1"/><rect x="2.5" y="9" width="11" height="4.5" rx="1"/><path d="M5 4.75h.5M5 11.25h.5"/></svg>Inventory</a>
+      <a href="#vendors" data-view="vendors"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.8 9.2 9.2 6.8M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7l1.2-1.2"/></svg>Vendors</a>
+      <a href="#brand" data-view="brand"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8c1.6-2.8 3.4-4 5.5-4s3.9 1.2 5.5 4c-1.6 2.8-3.4 4-5.5 4s-3.9-1.2-5.5-4z"/><circle cx="8" cy="8" r="1.8"/></svg>Lookalikes &amp; zones</a>
+    </div>
+
+    <div class="navgroup">
+      <p class="navlabel">Assurance</p>
+      <a href="#regulatory" data-view="regulatory" id="navRegulatory" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M4 13.5h8M3 5.5h10M3 5.5 1.5 9a1.8 1.8 0 0 0 3 0zM13 5.5 11.5 9a1.8 1.8 0 0 0 3 0z"/></svg>Regulatory</a>
+      <a href="#reporting" data-view="reporting"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 2.5 2.5 7l4 1.5 1.5 4.5z M6.5 8.5l3-3"/></svg>Reporting</a>
+      <a href="#evidence" data-view="evidence"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Evidence</a>
+      <a href="#accuracy" data-view="accuracy"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/></svg>Accuracy</a>
+    </div>
+
+    <p class="rail-note">Rules decide every score. AI only explains, and every sentence is checked against the evidence.</p>
+  </nav>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="scanline">
+        <label for="scanPick" class="sr-only">Scan</label>
+        <select id="scanPick"></select>
+        <span id="scanMeta" class="muted"></span>
+      </div>
+      <div class="actions">
+        <label id="realAiWrap" class="check" hidden><input id="realAi" type="checkbox"> with real AI</label>
+        <button id="runLab" type="button">Run lab scan</button>
+        <details class="menu">
+          <summary>More</summary>
+          <div class="menu-body">
+            <form id="liveForm" class="live" hidden>
+              <label for="liveDomain">Passive scan of a domain</label>
+              <div class="row">
+                <input id="liveDomain" placeholder="example.com" autocomplete="off" spellcheck="false">
+                <button type="submit">Scan</button>
+              </div>
+            </form>
+            <label class="filebtn">Import a snapshot<input id="importFile" type="file" accept="application/json,.json"></label>
+            <a id="exportLink" class="ghost" href="#" download>Export this scan</a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" role="status" hidden></div>
+
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div id="scrim" class="scrim" hidden></div>
+<aside id="drawer" class="drawer" aria-label="Finding detail" hidden>
+  <div class="drawer-head"><button id="drawerClose" class="close" type="button" aria-label="Close detail">Close</button></div>
+  <div id="drawerBody"></div>
+</aside>
+
+<dialog id="tokenDlg">
+  <form method="dialog" id="tokenForm">
+    <h2>API token needed</h2>
+    <p>This server requires a token. It is kept only in this browser tab.</p>
+    <label for="tokenInput">Token</label>
+    <input id="tokenInput" type="password" autocomplete="off" required>
+    <div class="row"><button type="submit">Use token</button></div>
+  </form>
+</dialog>
+
+<div id="tip" class="tip" role="tooltip" hidden></div>
+</body>
+</html>
