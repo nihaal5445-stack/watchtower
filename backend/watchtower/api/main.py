@@ -26,7 +26,7 @@ from .scans import ScanManager, ScanRejected, known_tenants
 load_env()
 DASHBOARD = Path(__file__).resolve().parents[3] / "web" / "dashboard"
 MAX_IMPORT_BYTES = 25 * 1024 * 1024
-VERSION = "0.9.0"
+VERSION = "0.9.1"
 
 manager: ScanManager | None = None
 
@@ -111,6 +111,9 @@ async def security_headers(request: Request, call_next):
                                 "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     if request.url.path.startswith("/api/"):
         resp.headers.setdefault("Cache-Control", "no-store")
+    elif request.url.path == "/" or request.url.path.startswith("/static/"):
+        # always revalidate (a cheap 304 when unchanged), so a new release never mixes with an old cached script or stylesheet
+        resp.headers.setdefault("Cache-Control", "no-cache")
     return resp
 
 
@@ -397,8 +400,10 @@ def export(scan_id: str, m: ScanManager = Depends(get_manager)) -> JSONResponse:
 # ---- dashboard (static, holds no data; everything comes from the API) --------
 if DASHBOARD.is_dir():
     @app.get("/", include_in_schema=False)
-    def index() -> FileResponse:
-        return FileResponse(DASHBOARD / "index.html")
+    def index() -> Response:
+        # stamp the version on the asset links, so browsers fetch new files after an update
+        html = (DASHBOARD / "index.html").read_text().replace(".css\"", f".css?v={VERSION}\"").replace(".js\"", f".js?v={VERSION}\"")
+        return Response(html, media_type="text/html")
 
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon() -> FileResponse:

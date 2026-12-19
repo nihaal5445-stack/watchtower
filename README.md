@@ -15,11 +15,8 @@ whose scripts run on the bank's own login pages. Attackers find these from publi
 finds them first, from the same public data, and tells the team what to fix, why, and by when.
 
 **Live demo:** https://dpn7vq4kiu1i1.cloudfront.net (synthetic bank; open during evaluation)
-
 · **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-
 · **Results and benchmarks:** [docs/METRICS.md](docs/METRICS.md)
-
 · **AWS deployment:** [deploy/aws/README.md](deploy/aws/README.md)
 
 ## Results at a glance
